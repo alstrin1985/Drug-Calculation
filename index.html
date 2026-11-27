@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drug Calculation - Alstrin </title>
+    <title>Drug Calculation - Alstrin</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -20,6 +20,34 @@
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 h-full flex flex-col antialiased">
+
+    <!-- Max Rate Pop-up Modal (Heparin 1,000 units/hr Cap) -->
+    <div id="maxCapModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="maxCapTitle">
+        <div class="bg-white rounded-2xl max-w-md w-full border-2 border-red-500 shadow-2xl overflow-hidden">
+            <div class="bg-red-600 px-5 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center space-x-2.5">
+                    <i data-lucide="alert-octagon" class="w-6 h-6 text-white"></i>
+                    <h3 id="maxCapTitle" class="text-base font-bold">Maximum Infusion Cap Reached (1,000 units/hr)</h3>
+                </div>
+                <button type="button" onclick="closeMaxCapModal()" class="text-red-100 hover:text-white transition" aria-label="Close alert">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-sm text-slate-700">
+                <p id="maxCapModalBody" class="leading-relaxed">
+                    Calculated new infusion rate exceeded <strong>1,000 units/hr</strong>. The displayed new infusion rate has been capped at <strong>1,000 units/hr</strong> (<strong>2.00 mL/hr</strong>).
+                </p>
+                <p class="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                    Verify the order and patient weight with the prescribing clinician before adjusting above the unit maximum cap.
+                </p>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" onclick="closeMaxCapModal()" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition shadow-xs">
+                    Acknowledge (Cap at 1,000 units/hr)
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Top Header -->
     <header class="bg-slate-900 text-white shadow-md no-print">
@@ -91,14 +119,14 @@
                         <span id="panelTitleText">Patient Initial Parameters</span>
                     </h2>
 
-                    <!-- Heparin / Sliding-Scale Protocol Inputs -->
+                    <!-- Heparin Specific Inputs -->
                     <div id="heparinInputsGroup" class="space-y-4">
                         <div>
                             <label for="initWeight" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                Patient Weight <span class="text-rose-500">*</span>
+                                Patient Weight (Enter weight) <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative rounded-lg shadow-sm">
-                                <input type="number" id="initWeight" value="75" min="20" max="250" step="0.5"
+                                <input type="number" id="initWeight" value="" placeholder="Enter patient weight in kg" min="20" max="250" step="0.5"
                                     class="block w-full rounded-lg border border-slate-300 py-2.5 pl-4 pr-12 text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 sm:text-sm">
                                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-500 font-medium text-sm">
                                     kg
@@ -107,17 +135,17 @@
                         </div>
                     </div>
 
-                    <!-- Weight-Based Micro-Infusion Inputs (Dopamine, Dobutamine, Adrenaline, Noradrenaline, etc.) -->
+                    <!-- Weight-Based Micro-Infusion Inputs (Adrenaline, Dobutamine, Dopamine, GTN Surgical, Noradrenaline) -->
                     <div id="inotropesInputsGroup" class="space-y-4" style="display: none;">
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="availDose">Available Dose (mg)</label>
-                            <input type="number" id="availDose" value="200" step="any" min="0" 
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition text-slate-900 font-medium text-base">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="availDose">Available Dose (mg) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="availDose" value="" placeholder="Enter available dose in mg" step="any" min="0" 
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition text-slate-900 font-medium text-base">
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="inotropeWeight">Body Weight (kg)</label>
-                            <input type="number" id="inotropeWeight" value="70" step="any" min="0" 
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition text-slate-900 font-medium text-base">
+                            <label class="block text-sm font-medium text-slate-700 mb-1.5" for="inotropeWeight">Body Weight (kg) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="inotropeWeight" value="" placeholder="Enter body weight in kg" step="any" min="0" 
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition text-slate-900 font-medium text-base">
                         </div>
 
                         <!-- Dynamic Protocol Info Banner for Micro-Infusion Drugs -->
@@ -164,11 +192,11 @@
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                                     <span class="text-xs font-medium text-slate-500 block mb-1">Initial IV Bolus Dose</span>
                                     <div class="flex items-baseline space-x-2">
-                                        <span id="initBolusUnits" class="text-2xl font-bold text-slate-900">4,500</span>
+                                        <span id="initBolusUnits" class="text-2xl font-bold text-slate-900">0</span>
                                         <span class="text-xs font-semibold text-slate-600">units</span>
                                     </div>
                                     <div class="text-xs font-bold text-rose-600 mt-0.5">
-                                        Volume: <span id="initBolusMl">9.00</span> mL
+                                        Volume: <span id="initBolusMl">0.00</span> mL
                                     </div>
                                     <p id="initBolusSub" class="text-xs text-slate-500 mt-1">60 units/kg (Capped at max 5,000 units)</p>
                                 </div>
@@ -193,15 +221,15 @@
                             <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
                                 <div>
                                     <span class="text-xs font-bold text-indigo-800 uppercase tracking-wide block mb-0.5">Infusion Rate</span>
-                                    <p class="text-xs text-indigo-600">Weight: <span id="initWeightEcho">75</span> kg</p>
+                                    <p class="text-xs text-indigo-600">Weight: <span id="initWeightEcho">0</span> kg</p>
                                 </div>
                                 <div class="text-center sm:text-right">
                                     <span id="initRateUnits" class="text-lg font-extrabold text-indigo-900">12.0</span>
                                     <span class="text-xs font-semibold text-indigo-700 block">units/kg/hr</span>
-                                    <span class="text-xs text-indigo-600 font-medium">(<span id="initTotalUnitsHr">900</span> units/hr)</span>
+                                    <span class="text-2xl font-extrabold text-emerald-600 block mt-0.5">(<span id="initTotalUnitsHr">0</span> units/hr)</span>
                                 </div>
                                 <div class="text-center sm:text-right border-t sm:border-t-0 sm:border-l border-indigo-200 pt-3 sm:pt-0 sm:pl-4">
-                                    <span id="initRateMl" class="text-2xl font-extrabold text-rose-600">1.80</span>
+                                    <span id="initRateMl" class="text-2xl font-extrabold text-rose-600">0.00</span>
                                     <span class="text-xs font-semibold text-rose-700 block">mL / hr</span>
                                 </div>
                             </div>
@@ -241,9 +269,9 @@
                                 </div>
                                 <div class="border-t border-slate-800 pt-2 text-center space-y-1">
                                     <div class="text-slate-400 text-[11px]">SUBSTITUTED VALUES:</div>
-                                    <div><span id="fbDose">200</span> × 1000 / (<span id="fbWeight">70</span> × 60 × <span id="fbFactorVal">1</span>)</div>
+                                    <div><span id="fbDose">0</span> × 1000 / (<span id="fbWeight">0</span> × 60 × <span id="fbFactorVal">1</span>)</div>
                                     <div class="text-sm font-bold text-white pt-1">
-                                        = <span id="fbTotalMcg" class="text-sky-300">200,000</span> mcg ÷ <span id="fbDivisor" class="text-emerald-400">4,200</span> = <span id="fbRawResult" class="text-amber-300">47.62 mL</span>
+                                        = <span id="fbTotalMcg" class="text-sky-300">0</span> mcg ÷ <span id="fbDivisor" class="text-emerald-400">0</span> = <span id="fbRawResult" class="text-amber-300">0.00 mL</span>
                                     </div>
                                 </div>
                             </div>
@@ -275,16 +303,24 @@
                         <label for="followupWeight" class="block text-sm font-medium text-slate-700 mb-1.5">
                             Patient Weight (kg) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="number" id="followupWeight" value="75" min="20" max="250" step="0.5"
-                            class="block w-full rounded-lg border border-slate-300 py-2.5 px-4 text-slate-900 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 sm:text-sm">
+                        <input type="number" id="followupWeight" value="" placeholder="Enter patient weight in kg" min="20" max="250" step="0.5"
+                            class="block w-full rounded-lg border border-slate-300 py-2.5 px-4 text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 sm:text-sm">
                     </div>
 
                     <div>
                         <label for="currentRate" class="block text-sm font-medium text-slate-700 mb-1.5">
-                            Current Infusion Rate (units/kg/hr)
+                            Current Running Infusion (units/hr) <span class="text-rose-500">*</span>
                         </label>
-                        <input type="number" id="currentRate" value="12" min="0" max="50" step="0.5"
-                            class="block w-full rounded-lg border border-slate-300 py-2.5 px-4 text-slate-900 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 sm:text-sm">
+                        <div class="relative rounded-lg shadow-sm">
+                            <input type="number" id="currentRate" value="" placeholder="Enter current infusion in units/hr" min="0" max="5000" step="1"
+                                class="block w-full rounded-lg border border-slate-300 py-2.5 pl-4 pr-20 text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 sm:text-sm">
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-500 font-medium text-xs">
+                                units/hr
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Currently running at <span id="currentRateMlEcho" class="font-semibold text-slate-700">0.00</span> mL/hr (<span id="currentRateKgEcho" class="font-semibold text-slate-700">0.00</span> units/kg/hr)
+                        </p>
                     </div>
 
                     <div>
@@ -358,26 +394,34 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 mb-6">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 mb-4">
                             <h4 class="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Protocol Action Required</h4>
                             <p id="followupActionText" class="text-sm font-medium text-slate-900 leading-relaxed">
-                                Maintain infusion at current rate.
+                                Maintain infusion at 0 units/hr.
                             </p>
                         </div>
 
-                        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                        <!-- Step-by-step Calculation Breakdown -->
+                        <div id="followupFormulaBox" class="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/40 mb-6 text-xs text-slate-700 space-y-1">
+                            <span class="font-semibold text-indigo-900 block">Step-by-Step Calculation (1 mL = 500 units):</span>
+                            <p id="followupFormulaStep1">No rate adjustment required → 0 units/hr</p>
+                            <p id="followupFormulaStep2">Pump Rate: 0 units/hr ÷ 500 units/mL = 0.000 mL/hr (0.00 mL/hr)</p>
+                        </div>
+
+                        <div id="followupNewRateCard" class="p-4 rounded-xl bg-indigo-50 border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center transition-colors">
                             <div>
-                                <span class="text-xs font-bold text-indigo-800 uppercase tracking-wide block mb-0.5">New Infusion Rate</span>
-                                <p class="text-xs text-indigo-600">Concentration: 500 units/mL</p>
+                                <span id="followupNewRateLabel" class="text-xs font-bold text-indigo-800 uppercase tracking-wide block mb-0.5">New Infusion Rate</span>
+                                <p id="followupDilutionNote" class="text-xs text-indigo-600">Dilution: 500 units/mL (Max 1,000 units/hr)</p>
                             </div>
                             <div class="text-center sm:text-right">
-                                <span id="followupRateUnits" class="text-lg font-extrabold text-indigo-900">12.0</span>
-                                <span class="text-xs font-semibold text-indigo-700 block">units/kg/hr</span>
-                                <span class="text-xs text-indigo-600 font-medium">(<span id="followupTotalUnitsHr">900</span> units/hr)</span>
+                                <span id="followupTotalUnitsHr" class="text-xl font-extrabold text-indigo-900">0</span>
+                                <span id="followupUnitsLabel" class="text-xs font-semibold text-indigo-700 block">units / hr</span>
+                                <span id="followupRateKgNote" class="text-xs text-indigo-600 font-medium">(<span id="followupRateUnits">0.00</span> units/kg/hr)</span>
                             </div>
-                            <div class="text-center sm:text-right border-t sm:border-t-0 sm:border-l border-indigo-200 pt-3 sm:pt-0 sm:pl-4">
-                                <span id="followupRateMl" class="text-2xl font-extrabold text-rose-600">1.80</span>
-                                <span class="text-xs font-semibold text-rose-700 block">mL / hr</span>
+                            <div id="followupMlDivider" class="text-center sm:text-right border-t sm:border-t-0 sm:border-l border-indigo-200 pt-3 sm:pt-0 sm:pl-4">
+                                <span id="followupRateMl" class="text-2xl font-extrabold text-rose-600">0.00</span>
+                                <span id="followupMlLabel" class="text-xs font-semibold text-rose-700 block">mL / hr</span>
+                                <span id="followupRateMlExact" class="text-[11px] text-rose-500 font-medium">(0.000 mL/hr)</span>
                             </div>
                         </div>
                     </div>
@@ -499,7 +543,7 @@
                         <i data-lucide="table" class="w-5 h-5 mr-2 text-indigo-600"></i>
                         Complete Heparin Protocol Reference Table
                     </h3>
-                    <p class="text-xs text-slate-500">Standard clinical sliding scale matrix (1 mL = 500 units)</p>
+                    <p class="text-xs text-slate-500">Standard clinical sliding scale matrix (1 mL = 500 units &bull; Max new infusion: 1,000 units/hr)</p>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -516,13 +560,13 @@
                             <tr class="hover:bg-slate-50">
                                 <td class="px-4 py-3 font-semibold text-slate-900">&lt; 1.2</td>
                                 <td class="px-4 py-3 font-medium">50 units/kg</td>
-                                <td class="px-4 py-3 text-amber-700 font-medium">Increase infusion by 3 units/kg/hour</td>
+                                <td class="px-4 py-3 text-amber-700 font-medium">Increase infusion by 3 units/kg/hour (max 1,000 units/hr)</td>
                                 <td class="px-4 py-3 font-semibold">6 hours</td>
                             </tr>
                             <tr class="hover:bg-slate-50">
                                 <td class="px-4 py-3 font-semibold text-slate-900">1.2 – 1.4</td>
                                 <td class="px-4 py-3 font-medium">25 units/kg</td>
-                                <td class="px-4 py-3 text-amber-700 font-medium">Increase infusion by 2 units/kg/hour</td>
+                                <td class="px-4 py-3 text-amber-700 font-medium">Increase infusion by 2 units/kg/hour (max 1,000 units/hr)</td>
                                 <td class="px-4 py-3 font-semibold">6 hours</td>
                             </tr>
                             <tr class="bg-emerald-50/50 hover:bg-emerald-50">
@@ -581,7 +625,7 @@
                         <i data-lucide="shield-alert" class="w-5 h-5 mr-2 text-amber-600"></i>
                         Clinical Safety, Monitoring & Antidote Guidelines
                     </h3>
-                    <p class="text-xs text-slate-500">Critical institutional protocols for safe infusion administration</p>
+                    <p class="text-xs text-slate-500">Critical institutional protocols for safe medication administration</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -591,29 +635,29 @@
                             Routine Monitoring
                         </h4>
                         <ul class="list-disc list-inside text-xs text-slate-700 space-y-2">
-                            <li>Re-check all vital signs and pump rate settings independently.</li>
-                            <li>Monitor lab values and patient response continuously.</li>
-                            <li>Observe closely for any adverse clinical signs.</li>
+                            <li>Check APTT Ratio exactly 6 hours after the first bolus.</li>
+                            <li>Monitor full blood count daily and observe closely for signs of active bleeding or bruising.</li>
+                            <li>Re-check vital signs and pump rate settings independently.</li>
                         </ul>
                     </div>
 
                     <div class="p-5 rounded-xl bg-amber-50/60 border border-amber-200/60 space-y-3">
                         <h4 class="text-sm font-bold text-slate-900 flex items-center">
                             <i data-lucide="alert-triangle" class="w-4 h-4 mr-2 text-amber-600"></i>
-                            Adverse Reaction Monitoring
+                            Heparin Induced Thrombocytopenia (HIT) & Adverse Signs
                         </h4>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Report any unexpected hemodynamic instability, bleeding, or laboratory anomalies immediately to the attending physician or medical team.
+                            Observe platelet count closely. Heparin Induced Thrombocytopenia (HIT) requires immediate cessation of all heparin sources and hematology consultation. Report unexpected bleeding or hemodynamic instability immediately.
                         </p>
                     </div>
 
                     <div class="md:col-span-2 p-5 rounded-xl bg-rose-50/60 border border-rose-200/60 space-y-3">
                         <h4 class="text-sm font-bold text-rose-900 flex items-center">
                             <i data-lucide="life-buoy" class="w-4 h-4 mr-2 text-rose-600"></i>
-                            Emergency Protocol & Reversal
+                            Reversal & Antidote Availability
                         </h4>
                         <p class="text-xs text-slate-700 leading-relaxed">
-                            Emergency reversal agents and support equipment must be immediately accessible in the unit whenever vasoactive or high-alert infusions are administered.
+                            <strong>Protamine Sulphate</strong> must be immediately accessible in the unit for emergency reversal of heparin anticoagulation. Emergency reversal agents and support equipment must be kept readily available whenever high-alert infusions are administered.
                         </p>
                     </div>
                 </div>
@@ -629,6 +673,9 @@
 
     <!-- JavaScript Logic -->
     <script>
+        const MAX_NEW_INFUSION_UNITS_HR = 1000;
+        let lastAlertedKey = "";
+
         /**
          * EXTENSIBLE DRUG REGISTRY
          * - Automatically sorted alphabetically by `label` in the dropdown.
@@ -642,7 +689,7 @@
                 shortName: 'Adrenaline',
                 format: 'micro-infusion',
                 theme: 'amber',
-                defaultAvailDose: 1,
+                defaultAvailDose: '',
                 unitFactor: 0.01,
                 volumeThresholdMl: 50,
                 divideWhenAboveThreshold: true,
@@ -675,7 +722,7 @@
                 shortName: 'Dobutamine',
                 format: 'micro-infusion',
                 theme: 'purple',
-                defaultAvailDose: 250,
+                defaultAvailDose: '',
                 unitFactor: 1,
                 volumeThresholdMl: 50,
                 divideWhenAboveThreshold: true,
@@ -711,7 +758,7 @@
                 shortName: 'Dopamine',
                 format: 'micro-infusion',
                 theme: 'blue',
-                defaultAvailDose: 200,
+                defaultAvailDose: '',
                 unitFactor: 1,
                 volumeThresholdMl: 50,
                 divideWhenAboveThreshold: true,
@@ -738,6 +785,39 @@
                 ],
                 refBody: 'Dopamine is diluted using the formula: <strong>(Available Dose in mg × 1000) / (Body Weight in kg × 60 × 1 mcg)</strong>. If calculated volume exceeds 50 mL, divide by 2. Always verify pump rate independently.'
             },
+            gtnSurgical: {
+                id: 'gtnSurgical',
+                label: 'GTN Surgical',
+                shortName: 'GTN Surgical',
+                format: 'micro-infusion',
+                theme: 'teal',
+                defaultAvailDose: '',
+                unitFactor: 0.03,
+                volumeThresholdMl: 50,
+                divideWhenAboveThreshold: true,
+                subLabelAbove: '(1ml=2 mcg)',
+                subLabelBelow: '(1ml=1mcg)',
+                ratioLabelAbove: '1 mL = 0.06 mcg/kg/min',
+                ratioLabelBelow: '1 mL = 0.03 mcg/kg/min',
+                headerBadge: '<span class="w-2 h-2 mr-1.5 bg-teal-400 rounded-full"></span>GTN Surgical Infusion (1 mL = 0.03 mcg/kg/min)',
+                defaultOrderedDose: 0.3,
+                doseRangeHint: 'Titrate per hemodynamic target (mcg/kg/min)',
+                quickPresets: [0.3, 0.6, 1.0],
+                maxDoseWarning: null,
+                noteHeading: 'GTN Surgical Protocol Parameters',
+                noteBullets: [
+                    'Standard Ratio: <strong>1 mL = 0.03 mcg/kg/min</strong>',
+                    'Formula: <strong>(Available Dose in mg × 1000) / (Body Weight in kg × 60 mins × 0.03 mcg)</strong>',
+                    'Dilution Rule: If volume &gt; 50 mL, divide by 2 (1ml=2 mcg); if &le; 50 mL, keep as is (1ml=1mcg)'
+                ],
+                refSubtitle: 'Surgical glyceryl trinitrate (GTN) micro-infusion dilution protocol',
+                refCards: [
+                    { title: 'Base Calibration', value: '1 mL = 0.03 mcg/kg/min', style: 'bg-teal-50 border-teal-100 text-teal-900' },
+                    { title: 'Formula Factor', value: '0.03 mcg (Body Weight × 60 mins × 0.03)', style: 'bg-emerald-50 border-emerald-100 text-emerald-900' },
+                    { title: '50 mL Volume Rule', value: 'If > 50 mL, ÷ 2 (1ml=2 mcg); if ≤ 50 mL, keep (1ml=1mcg)', style: 'bg-blue-50 border-blue-100 text-blue-900' }
+                ],
+                refBody: 'GTN Surgical diluent volume formula: <strong>(Available Dose in mg × 1000) / (Body Weight in kg × 60 mins × 0.03 mcg)</strong>. If calculated volume exceeds 50 mL, divide by 2. Verify pump rate independently before administration.'
+            },
             heparin: {
                 id: 'heparin',
                 label: 'Heparin Infusion',
@@ -753,7 +833,7 @@
                 shortName: 'Noradrenaline',
                 format: 'micro-infusion',
                 theme: 'amber',
-                defaultAvailDose: 4,
+                defaultAvailDose: '',
                 unitFactor: 0.01,
                 volumeThresholdMl: 50,
                 divideWhenAboveThreshold: true,
@@ -825,6 +905,20 @@
                 noteTitle: 'font-bold flex items-center text-amber-800',
                 noteList: 'list-disc list-inside space-y-0.5 text-amber-800 pl-1'
             },
+            teal: {
+                banner: 'absolute top-0 left-0 right-0 h-1.5 bg-teal-600',
+                badge: 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800',
+                box: 'bg-teal-50 p-4 rounded-xl border border-teal-200 space-y-3',
+                label: 'block text-xs font-semibold text-teal-800 uppercase tracking-wider mb-0.5',
+                vol: 'text-3xl font-extrabold text-teal-900',
+                ratio: 'text-base sm:text-lg font-bold text-teal-800 bg-teal-100 px-3 py-1 rounded-lg',
+                formula: 'text-[11px] text-teal-700 font-mono',
+                stdBadge: 'text-xs bg-teal-200 text-teal-900 px-2.5 py-0.5 rounded-full font-medium',
+                btn: 'w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center space-x-2',
+                note: 'bg-teal-50 border-teal-200 text-teal-900',
+                noteTitle: 'font-bold flex items-center text-teal-800',
+                noteList: 'list-disc list-inside space-y-0.5 text-teal-800 pl-1'
+            },
             rose: {
                 banner: 'absolute top-0 left-0 right-0 h-1.5 bg-rose-600',
                 badge: 'inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'
@@ -838,6 +932,63 @@
         let lockedDiluentVolume = 0;
         let confirmedAvailDose = 0;
         let confirmedBodyWeight = 0;
+
+        function showMaxCapModal(uncappedUnitsHr) {
+            const modal = document.getElementById('maxCapModal');
+            const body = document.getElementById('maxCapModalBody');
+            const uncappedMl = (uncappedUnitsHr / 500).toFixed(2);
+            body.innerHTML = `Calculated new infusion rate was <strong>${Number(uncappedUnitsHr).toLocaleString()} units/hr</strong> (${uncappedMl} mL/hr), which exceeds <strong>1,000 units/hr</strong>. The displayed new infusion rate is capped at <strong>1,000 units/hr</strong> (<strong>2.00 mL/hr</strong>).`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeMaxCapModal() {
+            const modal = document.getElementById('maxCapModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setNewRateAlertStyling(isCapped) {
+            const card = document.getElementById('followupNewRateCard');
+            const label = document.getElementById('followupNewRateLabel');
+            const note = document.getElementById('followupDilutionNote');
+            const unitsEl = document.getElementById('followupTotalUnitsHr');
+            const unitsSub = document.getElementById('followupUnitsLabel');
+            const kgNote = document.getElementById('followupRateKgNote');
+            const mlDivider = document.getElementById('followupMlDivider');
+            const mlEl = document.getElementById('followupRateMl');
+            const mlSub = document.getElementById('followupMlLabel');
+            const mlExact = document.getElementById('followupRateMlExact');
+
+            if (isCapped) {
+                card.className = "p-4 rounded-xl bg-red-50 border-2 border-red-500 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center transition-colors";
+                label.className = "text-xs font-extrabold text-red-700 uppercase tracking-wide block mb-0.5";
+                label.textContent = "New Infusion Rate (Capped)";
+                note.className = "text-xs font-semibold text-red-600";
+                note.textContent = "Max limit 1,000 units/hr reached";
+                unitsEl.className = "text-xl font-extrabold text-red-600";
+                unitsSub.className = "text-xs font-bold text-red-700 block";
+                kgNote.className = "text-xs text-red-600 font-semibold";
+                mlDivider.className = "text-center sm:text-right border-t sm:border-t-0 sm:border-l border-red-200 pt-3 sm:pt-0 sm:pl-4";
+                mlEl.className = "text-2xl font-extrabold text-red-600";
+                mlSub.className = "text-xs font-bold text-red-700 block";
+                mlExact.className = "text-[11px] text-red-600 font-semibold";
+            } else {
+                card.className = "p-4 rounded-xl bg-indigo-50 border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center transition-colors";
+                label.className = "text-xs font-bold text-indigo-800 uppercase tracking-wide block mb-0.5";
+                label.textContent = "New Infusion Rate";
+                note.className = "text-xs text-indigo-600";
+                note.textContent = "Dilution: 500 units/mL (Max 1,000 units/hr)";
+                unitsEl.className = "text-xl font-extrabold text-indigo-900";
+                unitsSub.className = "text-xs font-semibold text-indigo-700 block";
+                kgNote.className = "text-xs text-indigo-600 font-medium";
+                mlDivider.className = "text-center sm:text-right border-t sm:border-t-0 sm:border-l border-indigo-200 pt-3 sm:pt-0 sm:pl-4";
+                mlEl.className = "text-2xl font-extrabold text-rose-600";
+                mlSub.className = "text-xs font-semibold text-rose-700 block";
+                mlExact.className = "text-[11px] text-rose-500 font-medium";
+            }
+        }
 
         // Populate dropdown alphabetically on startup
         function renderSortedDrugDropdown(selectedId = 'heparin') {
@@ -901,6 +1052,8 @@
                 outputBadge.className = THEME_STYLES.rose.badge;
                 outputBadge.textContent = 'Initial Commencing Protocol';
                 document.getElementById('outputConcentrationSub').textContent = 'Standard Concentration: 500 units/mL';
+                calculateHeparinInitial();
+                calculateHeparinFollowup();
                 switchTab('initial');
             } else {
                 hInputs.style.display = 'none';
@@ -919,9 +1072,8 @@
                 document.getElementById('outputConcentrationSub').textContent = 'Weight-based Dilution Protocol';
                 confirmBtn.className = theme.btn;
 
-                if (typeof proto.defaultAvailDose === 'number') {
-                    document.getElementById('availDose').value = proto.defaultAvailDose;
-                }
+                // Keep Available Dose blank so user fills the amount
+                document.getElementById('availDose').value = '';
 
                 // Protocol Note Banner
                 if (proto.noteBullets && proto.noteBullets.length > 0) {
@@ -976,7 +1128,7 @@
 
         // Heparin Initial Calculation Logic
         function calculateHeparinInitial() {
-            const weight = parseFloat(document.getElementById('initWeight').value) || 75;
+            const weight = parseFloat(document.getElementById('initWeight').value) || 0;
             document.getElementById('initWeightEcho').textContent = weight;
 
             const rawBolus = weight * 60;
@@ -985,7 +1137,7 @@
 
             const rawUnitsHr = weight * 12;
             const unitsHr = Math.min(rawUnitsHr, 1000);
-            const rateUnits = unitsHr / weight;
+            const rateUnits = weight > 0 ? unitsHr / weight : 12;
             const mlHr = unitsHr / 500;
 
             document.getElementById('initBolusUnits').textContent = bolusUnits.toLocaleString();
@@ -995,6 +1147,180 @@
             document.getElementById('initRateUnits').textContent = rateUnits.toFixed(1);
             document.getElementById('initTotalUnitsHr').textContent = Math.round(unitsHr).toLocaleString();
             document.getElementById('initRateMl').textContent = mlHr.toFixed(2);
+        }
+
+        // Heparin Follow-up Calculation Logic (Current running infusion in units/hr + 1,000 units/hr cap)
+        function calculateHeparinFollowup() {
+            const weight = parseFloat(document.getElementById('followupWeight').value) || 0;
+            const currentRateRaw = document.getElementById('currentRate').value;
+            const hasCurrentRate = currentRateRaw.trim() !== "";
+            const currentUnitsHr = hasCurrentRate ? (parseFloat(currentRateRaw) || 0) : 0;
+            const apttRange = document.getElementById('selectedAptt').value;
+
+            document.getElementById('currentRateMlEcho').textContent = (currentUnitsHr / 500).toFixed(2);
+            document.getElementById('currentRateKgEcho').textContent = weight > 0 ? (currentUnitsHr / weight).toFixed(2) : '0.00';
+
+            let bolusText = "NIL";
+            let bolusMl = 0;
+            let showBolusMl = false;
+            let bolusSub = "No additional bolus required";
+            let actionText = "";
+            let deltaUnitsHr = 0;
+            let uncappedTotalUnitsHr = currentUnitsHr;
+            let repeatText = "6 hours";
+            let badgeText = "";
+            let badgeClass = "";
+            let bannerColor = "";
+            let step1Text = "";
+
+            const formatNum = (n) => Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+            switch (apttRange) {
+                case '<1.2': {
+                    let b1 = Math.round(weight * 50);
+                    bolusText = `${b1.toLocaleString()} units`;
+                    bolusMl = b1 / 500;
+                    showBolusMl = true;
+                    bolusSub = `50 units/kg (${b1.toLocaleString()} units)`;
+                    deltaUnitsHr = weight * 3;
+                    uncappedTotalUnitsHr = currentUnitsHr + deltaUnitsHr;
+                    actionText = `Give bolus of 50 units/kg (${b1.toLocaleString()} units / ${bolusMl.toFixed(2)} mL). Increase infusion by 3 units/kg/hr (+${formatNum(deltaUnitsHr)} units/hr) to max 1,000 units/hr.`;
+                    step1Text = `3 units/kg/hr × ${weight} kg = +${formatNum(deltaUnitsHr)} units/hr → ${formatNum(currentUnitsHr)} + ${formatNum(deltaUnitsHr)} = ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "6 hours";
+                    badgeText = "Sub-therapeutic (< 1.2)";
+                    badgeClass = "bg-amber-100 text-amber-800";
+                    bannerColor = "bg-amber-500";
+                    break;
+                }
+                case '1.2-1.4': {
+                    let b2 = Math.round(weight * 25);
+                    bolusText = `${b2.toLocaleString()} units`;
+                    bolusMl = b2 / 500;
+                    showBolusMl = true;
+                    bolusSub = `25 units/kg (${b2.toLocaleString()} units)`;
+                    deltaUnitsHr = weight * 2;
+                    uncappedTotalUnitsHr = currentUnitsHr + deltaUnitsHr;
+                    actionText = `Give bolus of 25 units/kg (${b2.toLocaleString()} units / ${bolusMl.toFixed(2)} mL). Increase infusion by 2 units/kg/hr (+${formatNum(deltaUnitsHr)} units/hr) to max 1,000 units/hr.`;
+                    step1Text = `2 units/kg/hr × ${weight} kg = +${formatNum(deltaUnitsHr)} units/hr → ${formatNum(currentUnitsHr)} + ${formatNum(deltaUnitsHr)} = ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "6 hours";
+                    badgeText = "Sub-therapeutic (1.2 - 1.4)";
+                    badgeClass = "bg-amber-100 text-amber-800";
+                    bannerColor = "bg-amber-500";
+                    break;
+                }
+                case '1.5-2.5': {
+                    bolusText = "NIL";
+                    showBolusMl = false;
+                    bolusSub = "No additional bolus required";
+                    uncappedTotalUnitsHr = currentUnitsHr;
+                    actionText = `Maintain infusion at ${formatNum(Math.min(uncappedTotalUnitsHr, MAX_NEW_INFUSION_UNITS_HR))} units/hr.`;
+                    step1Text = `No rate adjustment required → ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "12 hours";
+                    badgeText = "Therapeutic Range (1.5 - 2.5)";
+                    badgeClass = "bg-emerald-100 text-emerald-800";
+                    bannerColor = "bg-emerald-500";
+                    break;
+                }
+                case '2.6-3.0': {
+                    bolusText = "NIL";
+                    showBolusMl = false;
+                    bolusSub = "No additional bolus required";
+                    deltaUnitsHr = weight * 2;
+                    uncappedTotalUnitsHr = Math.max(0, currentUnitsHr - deltaUnitsHr);
+                    actionText = `Decrease infusion by 2 units/kg/hr (-${formatNum(deltaUnitsHr)} units/hr) to ${formatNum(Math.min(uncappedTotalUnitsHr, MAX_NEW_INFUSION_UNITS_HR))} units/hr.`;
+                    step1Text = `2 units/kg/hr × ${weight} kg = ${formatNum(deltaUnitsHr)} units/hr → ${formatNum(currentUnitsHr)} - ${formatNum(deltaUnitsHr)} = ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "6 hours";
+                    badgeText = "Supratherapeutic (2.6 - 3.0)";
+                    badgeClass = "bg-blue-100 text-blue-800";
+                    bannerColor = "bg-blue-500";
+                    break;
+                }
+                case '3.1-4.0': {
+                    bolusText = "NIL";
+                    showBolusMl = false;
+                    bolusSub = "No additional bolus required";
+                    deltaUnitsHr = weight * 3;
+                    uncappedTotalUnitsHr = Math.max(0, currentUnitsHr - deltaUnitsHr);
+                    actionText = `Withhold for 1 hour, then decrease infusion by 3 units/kg/hr (-${formatNum(deltaUnitsHr)} units/hr) to ${formatNum(Math.min(uncappedTotalUnitsHr, MAX_NEW_INFUSION_UNITS_HR))} units/hr.`;
+                    step1Text = `3 units/kg/hr × ${weight} kg = ${formatNum(deltaUnitsHr)} units/hr → ${formatNum(currentUnitsHr)} - ${formatNum(deltaUnitsHr)} = ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "6 hours";
+                    badgeText = "High APTT (3.1 - 4.0)";
+                    badgeClass = "bg-amber-100 text-amber-800";
+                    bannerColor = "bg-amber-500";
+                    break;
+                }
+                case '4.1-5.0': {
+                    bolusText = "NIL";
+                    showBolusMl = false;
+                    bolusSub = "No additional bolus required";
+                    deltaUnitsHr = weight * 4;
+                    uncappedTotalUnitsHr = Math.max(0, currentUnitsHr - deltaUnitsHr);
+                    actionText = `Withhold for 2 hours, then decrease infusion by 4 units/kg/hr (-${formatNum(deltaUnitsHr)} units/hr) to ${formatNum(Math.min(uncappedTotalUnitsHr, MAX_NEW_INFUSION_UNITS_HR))} units/hr.`;
+                    step1Text = `4 units/kg/hr × ${weight} kg = ${formatNum(deltaUnitsHr)} units/hr → ${formatNum(currentUnitsHr)} - ${formatNum(deltaUnitsHr)} = ${formatNum(uncappedTotalUnitsHr)} units/hr`;
+                    repeatText = "6 hours";
+                    badgeText = "High APTT (4.1 - 5.0)";
+                    badgeClass = "bg-amber-100 text-amber-800";
+                    bannerColor = "bg-amber-500";
+                    break;
+                }
+                case '>5.0': {
+                    bolusText = "NIL";
+                    showBolusMl = false;
+                    bolusSub = "No additional bolus required";
+                    uncappedTotalUnitsHr = 0;
+                    actionText = "Stop infusion, inform Doctor on-call immediately.";
+                    step1Text = "Infusion stopped (0 units/hr)";
+                    repeatText = "As requested";
+                    badgeText = "Critical High / Bleeding (> 5.0)";
+                    badgeClass = "bg-rose-100 text-rose-800";
+                    bannerColor = "bg-rose-600";
+                    break;
+                }
+            }
+
+            const isCapped = uncappedTotalUnitsHr > MAX_NEW_INFUSION_UNITS_HR;
+            const cappedTotalUnitsHr = Math.min(uncappedTotalUnitsHr, MAX_NEW_INFUSION_UNITS_HR);
+            const newRatePerKg = weight > 0 ? (cappedTotalUnitsHr / weight) : 0;
+            const mlHr = cappedTotalUnitsHr / 500;
+            const step2Text = isCapped
+                ? `Capped at max 1,000 units/hr (raw: ${formatNum(uncappedTotalUnitsHr)} units/hr) → 1,000 units/hr ÷ 500 units/mL = ${mlHr.toFixed(2)} mL/hr`
+                : `Pump Rate: ${formatNum(cappedTotalUnitsHr)} units/hr ÷ 500 units/mL = ${mlHr.toFixed(3)} mL/hr (${mlHr.toFixed(2)} mL/hr)`;
+
+            setNewRateAlertStyling(isCapped);
+
+            if (isCapped && currentDrug === 'heparin' && hasCurrentRate) {
+                const alertKey = `${weight}|${currentUnitsHr}|${apttRange}|${uncappedTotalUnitsHr}`;
+                if (alertKey !== lastAlertedKey) {
+                    lastAlertedKey = alertKey;
+                    showMaxCapModal(uncappedTotalUnitsHr);
+                }
+            } else if (!isCapped) {
+                lastAlertedKey = "";
+            }
+
+            document.getElementById('followupBolusText').textContent = bolusText;
+            if (showBolusMl) {
+                document.getElementById('followupBolusMl').textContent = bolusMl.toFixed(2);
+                document.getElementById('followupBolusMlContainer').style.display = 'block';
+            } else {
+                document.getElementById('followupBolusMlContainer').style.display = 'none';
+            }
+            document.getElementById('followupBolusSub').textContent = bolusSub;
+            document.getElementById('followupRepeatText').textContent = apttRange === '>5.0' ? repeatText : `In ${repeatText}`;
+            document.getElementById('followupActionText').textContent = actionText;
+            document.getElementById('followupFormulaStep1').textContent = step1Text;
+            document.getElementById('followupFormulaStep2').textContent = step2Text;
+            
+            document.getElementById('followupTotalUnitsHr').textContent = formatNum(cappedTotalUnitsHr);
+            document.getElementById('followupRateUnits').textContent = newRatePerKg.toFixed(2);
+            document.getElementById('followupRateMl').textContent = mlHr.toFixed(2);
+            document.getElementById('followupRateMlExact').textContent = `(${mlHr.toFixed(3)} mL/hr)`;
+
+            const badge = document.getElementById('followupBadge');
+            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${badgeClass}`;
+            badge.textContent = badgeText;
+
+            document.getElementById('followupBanner').className = `absolute top-0 left-0 right-0 h-1.5 ${bannerColor}`;
         }
 
         // Micro-Infusion Step 1 Preview Logic
@@ -1007,7 +1333,7 @@
             const shouldDivide = proto.divideWhenAboveThreshold !== false;
 
             let rawVolume = 0;
-            if (bodyWeight > 0) {
+            if (bodyWeight > 0 && availDose > 0) {
                 rawVolume = (availDose * 1000) / (bodyWeight * 60 * factor);
             }
 
@@ -1086,7 +1412,10 @@
 
         function confirmInotropeDilution() {
             const res = getInotropeStep1Values();
-            if (res.bodyWeight <= 0 || res.availDose <= 0) return;
+            if (res.bodyWeight <= 0 || res.availDose <= 0) {
+                alert("Please enter both Available Dose (mg) and Body Weight (kg).");
+                return;
+            }
 
             const proto = getActiveProtocol();
             lockedDiluentVolume = res.finalVolume;
@@ -1225,132 +1554,6 @@
             setTimeout(() => {
                 document.getElementById('printMetaSection').classList.add('hidden');
             }, 1000);
-        }
-
-        // Heparin Follow-up Calculation Logic
-        function calculateHeparinFollowup() {
-            const weight = parseFloat(document.getElementById('followupWeight').value) || 75;
-            const currentRate = parseFloat(document.getElementById('currentRate').value) || 12;
-            const apttRange = document.getElementById('selectedAptt').value;
-
-            let bolusText = "NIL";
-            let bolusMl = 0;
-            let showBolusMl = false;
-            let bolusSub = "No additional bolus required";
-            let actionText = "";
-            let newRate = currentRate;
-            let repeatText = "6 hours";
-            let badgeText = "";
-            let badgeClass = "";
-            let bannerColor = "";
-
-            switch (apttRange) {
-                case '<1.2':
-                    let b1 = Math.round(weight * 50);
-                    bolusText = `${b1.toLocaleString()} units`;
-                    bolusMl = b1 / 500;
-                    showBolusMl = true;
-                    bolusSub = `50 units/kg (${b1} units)`;
-                    newRate = currentRate + 3;
-                    actionText = `Give bolus of 50 units/kg (${b1} units / ${bolusMl.toFixed(2)} mL). Increase infusion rate by 3 units/kg/hr to ${newRate} units/kg/hr.`;
-                    repeatText = "6 hours";
-                    badgeText = "Sub-therapeutic (< 1.2)";
-                    badgeClass = "bg-amber-100 text-amber-800";
-                    bannerColor = "bg-amber-500";
-                    break;
-                case '1.2-1.4':
-                    let b2 = Math.round(weight * 25);
-                    bolusText = `${b2.toLocaleString()} units`;
-                    bolusMl = b2 / 500;
-                    showBolusMl = true;
-                    bolusSub = `25 units/kg (${b2} units)`;
-                    newRate = currentRate + 2;
-                    actionText = `Give bolus of 25 units/kg (${b2} units / ${bolusMl.toFixed(2)} mL). Increase infusion rate by 2 units/kg/hr to ${newRate} units/kg/hr.`;
-                    repeatText = "6 hours";
-                    badgeText = "Sub-therapeutic (1.2 - 1.4)";
-                    badgeClass = "bg-amber-100 text-amber-800";
-                    bannerColor = "bg-amber-500";
-                    break;
-                case '1.5-2.5':
-                    bolusText = "NIL";
-                    showBolusMl = false;
-                    bolusSub = "No additional bolus required";
-                    newRate = currentRate;
-                    actionText = "Maintain infusion at current rate.";
-                    repeatText = "12 hours";
-                    badgeText = "Therapeutic Range (1.5 - 2.5)";
-                    badgeClass = "bg-emerald-100 text-emerald-800";
-                    bannerColor = "bg-emerald-500";
-                    break;
-                case '2.6-3.0':
-                    bolusText = "NIL";
-                    showBolusMl = false;
-                    bolusSub = "No additional bolus required";
-                    newRate = Math.max(0, currentRate - 2);
-                    actionText = `Decrease infusion by 2 units/kg/hr to ${newRate} units/kg/hr.`;
-                    repeatText = "6 hours";
-                    badgeText = "Supratherapeutic (2.6 - 3.0)";
-                    badgeClass = "bg-blue-100 text-blue-800";
-                    bannerColor = "bg-blue-500";
-                    break;
-                case '3.1-4.0':
-                    bolusText = "NIL";
-                    showBolusMl = false;
-                    bolusSub = "No additional bolus required";
-                    newRate = Math.max(0, currentRate - 3);
-                    actionText = `Withhold for 1 hour, then decrease infusion by 3 units/kg/hr to ${newRate} units/kg/hr.`;
-                    repeatText = "6 hours";
-                    badgeText = "High APTT (3.1 - 4.0)";
-                    badgeClass = "bg-amber-100 text-amber-800";
-                    bannerColor = "bg-amber-500";
-                    break;
-                case '4.1-5.0':
-                    bolusText = "NIL";
-                    showBolusMl = false;
-                    bolusSub = "No additional bolus required";
-                    newRate = Math.max(0, currentRate - 4);
-                    actionText = `Withhold for 2 hours, then decrease infusion by 4 units/kg/hr to ${newRate} units/kg/hr.`;
-                    repeatText = "6 hours";
-                    badgeText = "High APTT (4.1 - 5.0)";
-                    badgeClass = "bg-amber-100 text-amber-800";
-                    bannerColor = "bg-amber-500";
-                    break;
-                case '>5.0':
-                    bolusText = "NIL";
-                    showBolusMl = false;
-                    bolusSub = "No additional bolus required";
-                    newRate = 0;
-                    actionText = "Stop infusion, inform Doctor on-call immediately.";
-                    repeatText = "As requested";
-                    badgeText = "Critical High / Bleeding (> 5.0)";
-                    badgeClass = "bg-rose-100 text-rose-800";
-                    bannerColor = "bg-rose-600";
-                    break;
-            }
-
-            const totalUnitsHr = weight * newRate;
-            const mlHr = totalUnitsHr / 500;
-
-            document.getElementById('followupBolusText').textContent = bolusText;
-            if (showBolusMl) {
-                document.getElementById('followupBolusMl').textContent = bolusMl.toFixed(2);
-                document.getElementById('followupBolusMlContainer').style.display = 'block';
-            } else {
-                document.getElementById('followupBolusMlContainer').style.display = 'none';
-            }
-            document.getElementById('followupBolusSub').textContent = bolusSub;
-            document.getElementById('followupRepeatText').textContent = `In ${repeatText}`;
-            document.getElementById('followupActionText').textContent = actionText;
-            
-            document.getElementById('followupRateUnits').textContent = newRate.toFixed(1);
-            document.getElementById('followupTotalUnitsHr').textContent = Math.round(totalUnitsHr).toLocaleString();
-            document.getElementById('followupRateMl').textContent = mlHr.toFixed(2);
-
-            const badge = document.getElementById('followupBadge');
-            badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${badgeClass}`;
-            badge.textContent = badgeText;
-
-            document.getElementById('followupBanner').className = `absolute top-0 left-0 right-0 h-1.5 ${bannerColor}`;
         }
 
         // APTT Button Selection Handler
